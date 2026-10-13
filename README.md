@@ -1,6 +1,10 @@
 # crypto-secure-channel
 
-Encrypted chat app + crypto attack demos for the Secure Communication & Cryptography module (TU252R).
+A hands-on applied-cryptography project in two parts: an **encrypted client-server chat** (each client-server link has its own session key) built on modern primitives (ECDH key exchange, HKDF, AES-256-GCM, RSA-PSS signatures), and **interactive demos of classic attacks** on badly used cryptography (ECB pattern leakage, CBC padding oracle, birthday collisions). It shows both how to build a secure channel correctly and why common mistakes break.
+
+![Python](https://img.shields.io/badge/Python-3.9+-blue)
+![cryptography](https://img.shields.io/badge/library-cryptography-informational)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 Two parts:
 - **Part A** — a working encrypted chat (client-server) with ECDH key exchange, AES-256-GCM encryption, RSA signatures
@@ -135,16 +139,37 @@ Shows that finding hash collisions is way easier than brute force. For an n-bit 
 
 ---
 
+## Tech stack
+
+- **Python 3.9+**
+- **cryptography** (ECDH SECP384R1, HKDF-SHA256, AES-256-GCM, RSA-2048 PSS, AES-ECB/CBC for the demos)
+- **Python sockets + threading** for the multi-client chat server
+- **Streamlit** for the attack-demo dashboard
+- **Pillow** for the ECB image demo
+
+---
+
 ## Known limitations
 
-This is a uni project, not production software. Things I'd need to add for real use:
+This is a learning project, not production software. Things I'd need to add for real use:
 
+- Not end-to-end: the server decrypts and re-encrypts each message, so it can read everything that is relayed
 - No certificate authority — the chat just trusts whatever RSA key it gets during handshake (vulnerable to MITM)
 - No key rotation — same session key for the whole connection
 - No cross-session replay protection
 - Forward secrecy depends on ephemeral keys actually being deleted from memory
 
 These are documented on purpose — knowing what your system *doesn't* protect against matters just as much.
+
+**Future work:** certificate-based or pinned-key authentication of the RSA keys (to stop MITM), periodic key rotation, message counters for replay protection, and automated tests for the protocol.
+
+## Ethical use
+
+The attack demos run only against the toy servers included in this repo, to show *why* these implementation mistakes are dangerous. Don't use these techniques against systems you don't own or aren't authorized to test.
+
+## License
+
+[MIT](LICENSE)
 
 ## References
 
